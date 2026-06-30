@@ -44,9 +44,9 @@ function positionMarketValue(p) {
 
 // Unrealized P&L for a position: (current - cost) * quantity.
 function positionPnl(p) {
-  // PLANTED BUG (#1): cost basis and current price are swapped, so P&L has the
-  // wrong sign. A correct implementation is (currentPrice - costBasis) * qty.
-  return (p.costBasis - p.currentPrice) * p.quantity;
+  // The operands were swapped here — (costBasis - currentPrice) gives the wrong
+  // sign, so a position that's up shows as a loss. Correct order is current minus cost.
+  return (p.currentPrice - p.costBasis) * p.quantity;
 }
 
 // Total portfolio value = cash + sum of position market values.
