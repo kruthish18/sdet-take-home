@@ -1,17 +1,22 @@
 # AI Usage
 
-We use AI-assisted tooling on the job and have **no problem** with you using it
-here. Being honest about *how* you used it tells us more than pretending you
-didn't. There is no penalty for heavy use and no bonus for avoiding it — we're
-interested in your judgment.
+**Did you use AI tools on this exercise?** Yes
 
-**Did you use AI tools on this exercise?** (yes / no)
+- **Which tools?** Claude
 
-If yes, briefly:
+- **Where did they help most?** Reading through the codebase quickly and
+  spotting the planted bug in `server.js` early. Also drafting the GitHub
+  Actions YAML in DESIGN.md and the initial shape of the `stubPortfoliosList`
+  helper.
 
-- **Which tools?** (Copilot, Claude, ChatGPT, Cursor, etc.)
-- **Where did they help most?** (e.g. boilerplate, debugging the flaky test,
-  drafting the CI YAML)
-- **What did you accept vs. reject or rewrite?** (Did the AI suggest anything you
-  decided was wrong or didn't fit? How did you catch it?)
-- **Anything you verified by hand** because you didn't fully trust the output?
+- **What did you accept vs. reject or rewrite?** I accepted the structure of
+  the helper and the YAML sketch. I pushed back on comment style a couple of
+  times — the first drafts were too mechanical ("FIX:", "PLANTED BUG (#1):"),
+  and I asked for something that reads more like a developer actually wrote it.
+  The DESIGN.md went through a similar round of editing to make it less formal.
+
+- **Anything you verified by hand?** Ran the full test suite after each fix to
+  confirm the change actually worked, not just that the code looked right. Also
+  manually checked the P&L math for AAPL before accepting the server.js fix:
+  (150.25 - 120.00) * 100 = +3025, which is a gain, so the corrected formula
+  gives the right sign.

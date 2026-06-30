@@ -2,10 +2,9 @@
 //
 // These exercise the dashboard at "/", using cy.intercept to observe, stub, and
 // assert on the network calls the UI makes — the way we test components /
-// integration in real life. Some of these tests fail or are unreliable. Your
-// job in Part 1 is to make the suite green AND correct: fix tests where the
-// test is wrong, and the app where the app is wrong. Record what you find in
-// FINDINGS.md.
+// integration in real life.
+
+import { stubPortfoliosList } from "../support/stubPortfolios";
 
 describe("Portfolio Dashboard", () => {
   beforeEach(() => {
@@ -32,49 +31,35 @@ describe("Portfolio Dashboard", () => {
   });
 
   it("renders mocked portfolios from a stubbed API (component-style)", () => {
-    // We stub GET /api/portfolios so the UI renders fixture data independent of
-    // the backend. BUG: the intercept is registered AFTER cy.visit, so the
-    // request fired during page load is never stubbed — the UI shows the real
-    // seeded data instead of the mock, and this assertion fails. Register the
-    // intercept BEFORE visiting.
-    cy.visit("/");
-    cy.intercept("GET", "/api/portfolios", {
-      statusCode: 200,
-      body: [
-        {
-          id: 99,
-          name: "Mocked Fund",
-          cashBalance: 1000,
-          totalValue: 1000,
-          totalPnl: 0,
-          positions: [],
-        },
-      ],
-    }).as("list");
+    stubPortfoliosList([
+      {
+        id: 99,
+        name: "Mocked Fund",
+        cashBalance: 1000,
+        totalValue: 1000,
+        totalPnl: 0,
+        positions: [],
+      },
+    ]);
 
+    cy.visit("/");
+    cy.wait("@portfolios");
     cy.contains('[data-cy="portfolio-name"]', "Mocked Fund");
     cy.get('[data-cy="portfolio"]').should("have.length", 1);
   });
 
   it("creates a portfolio and confirms the saved status", () => {
-    // The create POST resolves after a short delay; the UI shows "Saving…" then
-    // "Saved". BUG: this reads the status text into a variable inside a .then()
-    // (async) but asserts on it synchronously (outside the command chain), so
-    // the assertion runs before the value is set — and before the request has
-    // even resolved. Fix by waiting on the create request (cy.intercept alias)
-    // and asserting inside the Cypress chain — not with a fixed cy.wait sleep.
+    // Intercept before visiting so we can wait on the alias after submitting.
+    // The POST has a ~600ms server delay, so we wait on the network call rather
+    // than a fixed sleep — then assert inside the Cypress chain, not outside it.
+    cy.intercept("POST", "/api/portfolios").as("create");
     cy.visit("/");
 
     cy.get('[data-cy="name-input"]').type("Tactical Fund C");
     cy.get('[data-cy="cash-input"]').clear().type("15000");
     cy.get('[data-cy="create-submit"]').click();
 
-    let statusText: string | undefined;
-    cy.get('[data-cy="status"]').then(($el) => {
-      statusText = $el.text();
-    });
-
-    // Runs synchronously, before the .then above — statusText is undefined.
-    expect(statusText).to.eq("Saved");
+    cy.wait("@create");
+    cy.get('[data-cy="status"]').should("have.text", "Saved");
   });
 });
